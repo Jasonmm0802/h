@@ -1,4 +1,4 @@
-#!/usr/bin/env opt
+#!/usr/bin/env bash
 
 # Install dependencies
 pip install -r flask_server/requirements.txt

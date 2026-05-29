@@ -14,7 +14,16 @@ const api = {
             headers
         });
 
-        const data = await response.json();
+        const text = await response.text();
+
+        let data;
+        try {
+            data = text ? JSON.parse(text) : {};
+        } catch (err) {
+            console.error('後端回傳不是 JSON，實際內容：', text);
+            throw new Error('後端回傳不是 JSON，請檢查 API 路徑或伺服器錯誤');
+        }
+
         if (!response.ok) {
             throw new Error(data.message || '請求失敗');
         }
