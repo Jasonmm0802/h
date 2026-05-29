@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登入 - 智慧剩食循環系統</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-content">
+            <a href="index.html" class="logo">智慧剩食循環系統</a>
+            <div id="nav-links" class="nav-links"></div>
+        </div>
+    </nav>
+
+    <div class="container" style="max-width: 500px; margin-top: 80px;">
+        <div class="card">
+            <h2 style="text-align: center; color: var(--primary); margin-bottom: 30px;">用戶登入</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>電子郵件</label>
+                    <input type="email" id="email" required placeholder="example@email.com">
+                </div>
+                <div class="form-group">
+                    <label>密碼</label>
+                    <input type="password" id="password" required placeholder="請輸入密碼">
+                </div>
+                <div id="error-message" style="color: var(--error); margin-bottom: 20px; display: none;"></div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">登入</button>
+            </form>
+            <p style="text-align: center; margin-top: 20px;">
+                還沒有帳號？ <a href="register.html" style="color: var(--primary); font-weight: 600;">立即註冊</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            updateNavbar();
+            if (auth.isLoggedIn()) {
+                window.location.href = 'dashboard.html';
+            }
+        });
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('error-message');
+
+            try {
+                const data = await api.post('/auth/login', { email, password });
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                window.location.href = 'dashboard.html';
+            } catch (err) {
+                errorDiv.textContent = err.message;
+                errorDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

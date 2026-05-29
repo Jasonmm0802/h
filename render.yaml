@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: smart-food-cycle
+    env: python
+    buildCommand: ./build.sh
+    startCommand: gunicorn --chdir flask_server run:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        value: sqlite:///../data/dev.db

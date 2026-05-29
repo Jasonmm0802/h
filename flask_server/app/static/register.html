@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>註冊 - 智慧剩食循環系統</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-content">
+            <a href="index.html" class="logo">智慧剩食循環系統</a>
+            <div id="nav-links" class="nav-links"></div>
+        </div>
+    </nav>
+
+    <div class="container" style="max-width: 600px; margin-top: 50px;">
+        <div class="card">
+            <h2 style="text-align: center; color: var(--primary); margin-bottom: 30px;">加入我們</h2>
+            <form id="register-form">
+                <div class="form-group">
+                    <label>姓名</label>
+                    <input type="text" id="name" required placeholder="您的姓名">
+                </div>
+                <div class="form-group">
+                    <label>電子郵件</label>
+                    <input type="email" id="email" required placeholder="example@email.com">
+                </div>
+                <div class="form-group">
+                    <label>密碼</label>
+                    <input type="password" id="password" required placeholder="至少 6 個字元">
+                </div>
+                <div class="form-group">
+                    <label>身分角色</label>
+                    <select id="role">
+                        <option value="USER">志工 (USER)</option>
+                        <option value="STORE">商家 (STORE)</option>
+                        <option value="SCHOOL">學校 (SCHOOL)</option>
+                    </select>
+                </div>
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label>緯度 (Lat)</label>
+                        <input type="number" id="lat" step="any" value="25.0330">
+                    </div>
+                    <div class="form-group">
+                        <label>經度 (Lng)</label>
+                        <input type="number" id="lng" step="any" value="121.5654">
+                    </div>
+                </div>
+                <div id="error-message" style="color: var(--error); margin-bottom: 20px; display: none;"></div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">註冊帳號</button>
+            </form>
+            <p style="text-align: center; margin-top: 20px;">
+                已有帳號？ <a href="login.html" style="color: var(--primary); font-weight: 600;">立即登入</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', updateNavbar);
+
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value,
+                role: document.getElementById('role').value,
+                lat: parseFloat(document.getElementById('lat').value),
+                lng: parseFloat(document.getElementById('lng').value)
+            };
+            const errorDiv = document.getElementById('error-message');
+
+            try {
+                await api.post('/auth/register', payload);
+                alert('註冊成功！請登入。');
+                window.location.href = 'login.html';
+            } catch (err) {
+                errorDiv.textContent = err.message;
+                errorDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

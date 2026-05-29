@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧剩食循環系統</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-content">
+            <a href="index.html" class="logo">智慧剩食循環系統</a>
+            <div id="nav-links" class="nav-links">
+                <!-- Will be populated by JS -->
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="text-align: center; margin-top: 60px;">
+        <div class="card" style="max-width: 800px; margin: 0 auto; padding: 60px;">
+            <h1 style="font-size: 3rem; color: var(--primary); margin-bottom: 20px;">
+                智慧剩食循環系統
+            </h1>
+            <p style="font-size: 1.25rem; color: #666; margin-bottom: 40px;">
+                打造永續校園，從減少浪費開始。我們連結餐廳、超商與志工，建立高效、透明的剩食再分配網絡，讓每一份食物都能發揮最大價值。
+            </p>
+            <div style="display: flex; justify-content: center; gap: 20px;">
+                <a href="login.html" class="btn btn-primary" style="padding: 12px 32px; font-size: 1.1rem;">立即開始</a>
+                <a href="register.html" class="btn btn-secondary" style="padding: 12px 32px; font-size: 1.1rem;">加入我們</a>
+            </div>
+        </div>
+
+        <div class="grid grid-4" style="margin-top: 60px;">
+            <div class="card">
+                <h3 style="color: var(--primary); margin-bottom: 10px;">商家</h3>
+                <p>簡單登記剩食，減少報廢成本，提升品牌形象。</p>
+            </div>
+            <div class="card">
+                <h3 style="color: var(--primary); margin-bottom: 10px;">志工</h3>
+                <p>參與運送任務，賺取積分，兌換精美獎勵。</p>
+            </div>
+            <div class="card">
+                <h3 style="color: var(--primary); margin-bottom: 10px;">學校</h3>
+                <p>接收安全食材，協助有需要的學生與社團。</p>
+            </div>
+            <div class="card">
+                <h3 style="color: var(--primary); margin-bottom: 10px;">AI 助理</h3>
+                <p>專業營養搭配建議，為您的健康把關。</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', updateNavbar);
+    </script>
+</body>
+</html>

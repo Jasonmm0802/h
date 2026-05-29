@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>控制面板 - 智慧剩食循環系統</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-content">
+            <a href="index.html" class="logo">智慧剩食循環系統</a>
+            <div id="nav-links" class="nav-links"></div>
+        </div>
+    </nav>
+
+    <div class="container" style="margin-top: 40px;">
+        <h1 id="welcome-msg" style="margin-bottom: 30px;">載入中...</h1>
+
+        <!-- Stats Section -->
+        <div class="grid grid-4" id="stats-container">
+            <!-- Stats will be loaded here -->
+        </div>
+
+        <!-- Role Specific Section -->
+        <div id="role-section" style="margin-top: 40px;">
+            <!-- Content based on role -->
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            updateNavbar();
+            const user = auth.getUser();
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('welcome-msg').textContent = `歡迎回來, ${user.name} !`;
+            loadStats();
+            loadRoleContent(user.role);
+        });
+
+        async function loadStats() {
+            try {
+                const stats = await api.get('/stats');
+                const container = document.getElementById('stats-container');
+                container.innerHTML = `
+                    <div class="card">
+                        <h4 style="color: var(--secondary)">已救援食物</h4>
+                        <h2 style="color: var(--primary)">${stats.totalSaved} 份</h2>
+                    </div>
+                    <div class="card">
+                        <h4 style="color: var(--secondary)">減碳貢獻</h4>
+                        <h2 style="color: var(--primary)">${stats.co2Saved.toFixed(1)} kg</h2>
+                    </div>
+                    <div class="card">
+                        <h4 style="color: var(--secondary)">節省水量</h4>
+                        <h2 style="color: var(--primary)">${stats.waterSaved.toFixed(1)} m³</h2>
+                    </div>
+                    <div class="card">
+                        <h4 style="color: var(--secondary)">影響力評等</h4>
+                        <h2 style="color: var(--primary)">${stats.impactScore}</h2>
+                    </div>
+                `;
+            } catch (err) {
+                console.error('Stats error:', err);
+            }
+        }
+
+        function loadRoleContent(role) {
+            const container = document.getElementById('role-section');
+            if (role === 'STORE') {
+                container.innerHTML = `
+                    <div class="card">
+                        <h3>上架剩食</h3>
+                        <form id="food-form" style="margin-top: 20px;">
+                            <div class="form-group">
+                                <label>食品名稱</label>
+                                <input type="text" id="food-name" required>
+                            </div>
+                            <div class="grid grid-2">
+                                <div class="form-group">
+                                    <label>價格 (積分)</label>
+                                    <input type="number" id="food-price" value="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>有效期限</label>
+                                    <input type="datetime-local" id="food-expiry" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">確認上架</button>
+                        </form>
+                    </div>
+                `;
+                document.getElementById('food-form').addEventListener('submit', handleFoodSubmit);
+            } else if (role === 'USER') {
+                container.innerHTML = `
+                    <div class="grid grid-2">
+                        <div class="card">
+                            <h3>目前積分</h3>
+                            <h1 style="color: var(--primary); margin: 20px 0;">載入中...</h1>
+                            <button class="btn btn-secondary" onclick="alert('點擊任務地圖開始配送！')">開始任務</button>
+                        </div>
+                        <div class="card">
+                            <h3>執行中任務</h3>
+                            <div id="active-tasks" style="margin-top: 20px;">載入中...</div>
+                        </div>
+                    </div>
+                `;
+                loadUserDashboard();
+            } else if (role === 'SCHOOL') {
+                container.innerHTML = `
+                    <div class="card">
+                        <h3>待簽收配送</h3>
+                        <div id="school-tasks" style="margin-top: 20px;">載入中...</div>
+                    </div>
+                `;
+                loadSchoolDashboard();
+            }
+        }
+
+        async function handleFoodSubmit(e) {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById('food-name').value,
+                price: parseFloat(document.getElementById('food-price').value),
+                expiryDate: new Date(document.getElementById('food-expiry').value).toISOString(),
+                category: 'STORE'
+            };
+            try {
+                await api.post('/food', payload);
+                alert('食品上架成功！');
+                e.target.reset();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function loadUserDashboard() {
+            // Implementation for user specific data
+            try {
+                // Simplified for this example
+                const tasks = await api.get('/delivery/active');
+                const list = document.getElementById('active-tasks');
+                if (tasks.length === 0) {
+                    list.innerHTML = '<p style="color: #999;">目前沒有進行中的任務。</p>';
+                } else {
+                    list.innerHTML = tasks.map(t => `
+                        <div style="border-bottom: 1px solid #eee; padding: 10px 0;">
+                            <strong>${t.food.name}</strong><br>
+                            從: ${t.food.store.name} ➔ 到: ${t.school.name}
+                        </div>
+                    `).join('');
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        async function loadSchoolDashboard() {
+            try {
+                const tasks = await api.get('/delivery/school');
+                const list = document.getElementById('school-tasks');
+                if (tasks.length === 0) {
+                    list.innerHTML = '<p style="color: #999;">目前沒有待簽收的任務。</p>';
+                } else {
+                    list.innerHTML = tasks.map(t => `
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 10px 0;">
+                            <div>
+                                <strong>${t.food.name}</strong><br>
+                                運送員: ${t.courier.name}
+                            </div>
+                            <button onclick="confirmTask(${t.id})" class="btn btn-primary btn-sm">確認收貨</button>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        async function confirmTask(id) {
+            try {
+                const res = await api.post('/delivery/confirm', { deliveryId: id });
+                alert(res.message);
+                loadSchoolDashboard();
+            } catch (err) { alert(err.message); }
+        }
+    </script>
+</body>
+</html>
